@@ -1,0 +1,922 @@
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Share+Tech+Mono&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #070A12;
+  --bg-secondary: #0B1022;
+  --accent: #4B9DFF;
+  --text-primary: #F3F7FF;
+  --text-secondary: #A7B3D3;
+  --glow-accent: rgba(75, 157, 255, 0.5);
+  --border-subtle: rgba(75, 157, 255, 0.2);
+  --clock-glow: #00D4AA;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Grain overlay */
+.grain-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Retro Digital Clock */
+.retro-clock {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.clock-frame {
+  background: linear-gradient(145deg, #1a1a2e 0%, #0f0f1a 100%);
+  border: 2px solid #2a2a3e;
+  border-radius: 16px;
+  padding: 16px 24px;
+  box-shadow: 
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 30px rgba(0, 212, 170, 0.1);
+  position: relative;
+  animation: subtleFloat 8s ease-in-out infinite;
+}
+
+.clock-frame::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 17px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(0, 212, 170, 0.3), transparent, rgba(0, 212, 170, 0.1));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.clock-display {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Share Tech Mono', 'JetBrains Mono', monospace;
+}
+
+.digit-container {
+  position: relative;
+  width: 36px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.digit {
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--clock-glow);
+  text-shadow: 
+    0 0 10px rgba(0, 212, 170, 0.8),
+    0 0 20px rgba(0, 212, 170, 0.5),
+    0 0 40px rgba(0, 212, 170, 0.3);
+  line-height: 1;
+  z-index: 2;
+}
+
+.digit-shadow {
+  position: absolute;
+  font-size: 48px;
+  font-weight: 700;
+  color: rgba(0, 212, 170, 0.15);
+  line-height: 1;
+  transform: translate(2px, 2px);
+  z-index: 1;
+}
+
+.colon {
+  font-size: 40px;
+  font-weight: 700;
+  color: rgba(0, 212, 170, 0.3);
+  line-height: 1;
+  margin: 0 2px;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.colon.active {
+  color: var(--clock-glow);
+  text-shadow: 
+    0 0 10px rgba(0, 212, 170, 0.8),
+    0 0 20px rgba(0, 212, 170, 0.5);
+}
+
+.clock-label {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: rgba(0, 212, 170, 0.5);
+  margin-top: 8px;
+  font-family: 'Chakra Petch', sans-serif;
+}
+
+/* Dynamic Background System */
+.dynamic-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.bg-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Gradient background mode - Full coverage with subtle movement */
+.gradient-bg-mode {
+  width: 110%;
+  height: 110%;
+  top: -5%;
+  left: -5%;
+  animation: gradientFloat 20s ease-in-out infinite, gradientPulse 8s ease-in-out infinite;
+}
+
+@keyframes gradientFloat {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(-1%, -1%) scale(1.02);
+  }
+  50% {
+    transform: translate(1%, -0.5%) scale(1.01);
+  }
+  75% {
+    transform: translate(-0.5%, 1%) scale(1.03);
+  }
+}
+
+@keyframes gradientPulse {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.05);
+  }
+}
+
+.bg-fade-in {
+  animation: bgFadeIn 1.5s ease-out forwards;
+}
+
+.bg-fade-out {
+  animation: bgFadeOut 1.5s ease-out forwards;
+}
+
+@keyframes bgFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bgFadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+/* Time-based overlays */
+.time-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: all 1.5s ease-out;
+}
+
+.time-overlay.morning {
+  background: linear-gradient(180deg, 
+    rgba(245, 166, 35, 0.1) 0%, 
+    rgba(245, 166, 35, 0.05) 50%,
+    transparent 100%);
+}
+
+.time-overlay.day {
+  background: linear-gradient(180deg, 
+    rgba(75, 157, 255, 0.08) 0%, 
+    transparent 50%,
+    rgba(0, 0, 0, 0.1) 100%);
+}
+
+.time-overlay.evening {
+  background: linear-gradient(180deg, 
+    rgba(232, 93, 78, 0.15) 0%, 
+    rgba(232, 93, 78, 0.08) 40%,
+    rgba(0, 0, 0, 0.2) 100%);
+}
+
+.time-overlay.night {
+  background: linear-gradient(180deg, 
+    rgba(11, 16, 34, 0.4) 0%, 
+    rgba(11, 16, 34, 0.2) 50%,
+    rgba(0, 0, 0, 0.4) 100%);
+}
+
+/* Background vignette */
+.bg-vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at center, transparent 0%, transparent 40%, rgba(0,0,0,0.5) 100%);
+  pointer-events: none;
+}
+
+/* Rain canvas */
+.rain-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+}
+
+/* Device frame styles */
+.device-frame {
+  background: linear-gradient(145deg, rgba(11, 16, 34, 0.95) 0%, rgba(7, 10, 18, 0.98) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 32px;
+  box-shadow: 
+    0 24px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(75, 157, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  position: relative;
+  overflow: hidden;
+  animation: subtleFloat 10s ease-in-out infinite;
+  animation-delay: -2s;
+}
+
+.device-frame::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(75, 157, 255, 0.4), transparent);
+}
+
+/* Display panel */
+.display-panel {
+  background: rgba(7, 10, 18, 0.72);
+  border-radius: 20px;
+  box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.45);
+  position: relative;
+  overflow: hidden;
+}
+
+.display-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Album art */
+.album-art {
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease;
+}
+
+.album-art:hover {
+  transform: scale(1.02);
+}
+
+/* Vinyl Record - Fixed spinning */
+.vinyl-record-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vinyl-record-container.spinning img {
+  animation: vinylSpin 1.8s linear infinite;
+}
+
+@keyframes vinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Control buttons */
+.control-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(75, 157, 255, 0.1) 0%, rgba(75, 157, 255, 0.05) 100%);
+  border: 1px solid rgba(75, 157, 255, 0.2);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.control-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at center, rgba(75, 157, 255, 0.3) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.control-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(75, 157, 255, 0.5);
+  box-shadow: 0 4px 20px rgba(75, 157, 255, 0.25);
+}
+
+.control-btn:hover::before {
+  opacity: 1;
+}
+
+.control-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.control-btn.primary {
+  background: linear-gradient(145deg, rgba(75, 157, 255, 0.25) 0%, rgba(75, 157, 255, 0.15) 100%);
+  border-color: rgba(75, 157, 255, 0.4);
+}
+
+.control-btn.primary:hover {
+  box-shadow: 0 6px 30px rgba(75, 157, 255, 0.4);
+}
+
+/* Play button pulse animation */
+@keyframes pulse-glow {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 20px rgba(75, 157, 255, 0.3);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 30px rgba(75, 157, 255, 0.5);
+  }
+}
+
+.play-btn-pulse {
+  animation: pulse-glow 2.6s ease-in-out infinite;
+}
+
+/* Progress bar */
+.progress-bar {
+  height: 6px;
+  background: rgba(75, 157, 255, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+}
+
+.progress-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, 
+    transparent 0%, 
+    rgba(75, 157, 255, 0.1) 50%, 
+    transparent 100%);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), rgba(75, 157, 255, 0.7));
+  border-radius: 3px;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 10px rgba(75, 157, 255, 0.5);
+  position: relative;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(75, 157, 255, 0.8);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.progress-bar:hover .progress-fill::after {
+  opacity: 1;
+}
+
+/* Volume Control - Improved UI */
+.volume-control {
+  position: relative;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: transparent;
+  border-radius: 3px;
+  outline: none;
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(75, 157, 255, 0.15);
+  border-radius: 3px;
+}
+
+.volume-slider::-moz-range-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(75, 157, 255, 0.15);
+  border-radius: 3px;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  box-shadow: 
+    0 0 10px rgba(75, 157, 255, 0.8),
+    0 0 20px rgba(75, 157, 255, 0.4);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  margin-top: -5px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 
+    0 0 15px rgba(75, 157, 255, 1),
+    0 0 30px rgba(75, 157, 255, 0.6);
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 0 10px rgba(75, 157, 255, 0.8),
+    0 0 20px rgba(75, 157, 255, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.volume-slider::-moz-range-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 
+    0 0 15px rgba(75, 157, 255, 1),
+    0 0 30px rgba(75, 157, 255, 0.6);
+}
+
+/* Volume level indicators */
+.volume-levels {
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2px;
+  pointer-events: none;
+}
+
+.volume-levels span {
+  width: 2px;
+  height: 4px;
+  background: rgba(75, 157, 255, 0.2);
+  border-radius: 1px;
+}
+
+/* Track list */
+.track-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.track-row:hover {
+  background: rgba(75, 157, 255, 0.08);
+  border-color: rgba(75, 157, 255, 0.15);
+  transform: translateX(4px);
+}
+
+.track-row.active {
+  background: rgba(75, 157, 255, 0.12);
+  border-color: rgba(75, 157, 255, 0.3);
+}
+
+/* Mood chips */
+.mood-chip {
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: rgba(75, 157, 255, 0.08);
+  border: 1px solid rgba(75, 157, 255, 0.2);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mood-chip:hover {
+  background: rgba(75, 157, 255, 0.15);
+  border-color: rgba(75, 157, 255, 0.4);
+  color: var(--text-primary);
+}
+
+.mood-chip.active {
+  background: rgba(75, 157, 255, 0.25);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+/* Typography */
+.font-display {
+  font-family: 'Chakra Petch', sans-serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Reflection effect */
+.reflection {
+  transform: scaleY(-1);
+  opacity: 0.2;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, transparent 60%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(75, 157, 255, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(75, 157, 255, 0.2);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(75, 157, 255, 0.3);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.8s ease-out forwards;
+}
+
+.animate-slide-left {
+  animation: slideInLeft 0.8s ease-out forwards;
+}
+
+.animate-slide-right {
+  animation: slideInRight 0.8s ease-out forwards;
+}
+
+/* Glow text effect */
+.glow-text {
+  text-shadow: 0 0 20px rgba(75, 157, 255, 0.5);
+}
+
+/* Card styles */
+.glass-card {
+  background: rgba(11, 16, 34, 0.7);
+  border: 1px solid rgba(75, 157, 255, 0.15);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  padding: 24px;
+  animation: subtleFloat 12s ease-in-out infinite;
+  animation-delay: -4s;
+}
+
+/* Input styles */
+.glass-input {
+  background: rgba(7, 10, 18, 0.6);
+  border: 1px solid rgba(75, 157, 255, 0.2);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.glass-input:focus {
+  border-color: rgba(75, 157, 255, 0.5);
+  box-shadow: 0 0 20px rgba(75, 157, 255, 0.15);
+}
+
+.glass-input::placeholder {
+  color: var(--text-secondary);
+}
+
+/* Button styles */
+.glass-button {
+  background: linear-gradient(145deg, rgba(75, 157, 255, 0.2) 0%, rgba(75, 157, 255, 0.1) 100%);
+  border: 1px solid rgba(75, 157, 255, 0.3);
+  border-radius: 12px;
+  padding: 12px 24px;
+  color: var(--text-primary);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.glass-button:hover {
+  background: linear-gradient(145deg, rgba(75, 157, 255, 0.3) 0%, rgba(75, 157, 255, 0.15) 100%);
+  border-color: rgba(75, 157, 255, 0.5);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(75, 157, 255, 0.2);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .play-btn-pulse {
+    animation: none;
+  }
+  
+  .bg-fade-in,
+  .bg-fade-out {
+    animation: none;
+  }
+}
+
+/* Subtle floating animation for elements */
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Chatbox Styles */
+.chat-card {
+  animation: subtleFloat 14s ease-in-out infinite;
+  animation-delay: -6s;
+}
+
+.chat-messages {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(75, 157, 255, 0.2) transparent;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: rgba(75, 157, 255, 0.2);
+  border-radius: 2px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(75, 157, 255, 0.3);
+}
+
+.chat-input {
+  background: rgba(7, 10, 18, 0.6);
+  border: 1px solid rgba(75, 157, 255, 0.2);
+  border-radius: 24px;
+  padding: 12px 20px;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+  flex: 1;
+}
+
+.chat-input:focus {
+  border-color: rgba(75, 157, 255, 0.5);
+  box-shadow: 0 0 20px rgba(75, 157, 255, 0.15);
+}
+
+.chat-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.chat-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.chat-send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(75, 157, 255, 0.25) 0%, rgba(75, 157, 255, 0.15) 100%);
+  border: 1px solid rgba(75, 157, 255, 0.3);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chat-send-btn:hover:not(:disabled) {
+  background: linear-gradient(145deg, rgba(75, 157, 255, 0.35) 0%, rgba(75, 157, 255, 0.25) 100%);
+  border-color: rgba(75, 157, 255, 0.5);
+  transform: scale(1.05);
+  box-shadow: 0 4px 20px rgba(75, 157, 255, 0.3);
+}
+
+.chat-send-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.chat-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive clock */
+@media (max-width: 640px) {
+  .digit-container {
+    width: 28px;
+    height: 44px;
+  }
+  
+  .digit,
+  .digit-shadow {
+    font-size: 36px;
+  }
+  
+  .colon {
+    font-size: 32px;
+  }
+  
+  .clock-frame {
+    padding: 12px 16px;
+  }
+}
